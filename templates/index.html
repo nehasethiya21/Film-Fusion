@@ -1,149 +1,102 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
-    <meta name="description" content="" />
-    <meta name="author" content="" />
-    <title>Film Fusion</title>
-
-    <!-- Favicon -->
-    <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='assets/favicon.ico') }}" />
-
-    <!-- Font Awesome -->
-    <script src="https://use.fontawesome.com/releases/v6.3.0/js/all.js" crossorigin="anonymous"></script>
-
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css?family=Varela+Round" rel="stylesheet" />
-    <link href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i" rel="stylesheet" />
-
-    <!-- Core theme CSS -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Film Fusion — AI-powered movie discovery. Find movies that match your taste using advanced recommendation models." />
+  <title>Film Fusion — AI Movie Discovery</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/netflix.css') }}" />
 </head>
-<style>
-    @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@700&family=Poppins:wght@300;400&display=swap');
-</style>
+<body>
 
-<body id="page-top" style="background: black;">
+{% include "_nav.html" %}
 
-    <!-- Navigation -->
-    <nav class="navbar navbar-expand-lg navbar-light fixed-top" id="mainNav">
-        <div class="container px-4 px-lg-5" style="font-family: 'Poppins' !important;">
-            <a class="navbar-brand" href="#page-top">Film Fusion</a>
-        </div>
-    </nav>
-
-    <!-- Masthead -->
-    <header class="masthead">
-        <div class="container px-4 px-lg-5 d-flex h-100 align-items-center justify-content-center">
-            <div class="d-flex justify-content-center">
-                <div class="text-center">
-                    <h1 class="mx-auto my-0 text-uppercase"  style="font-family: 'Poppins' !important;">Film Fusion</h1>
-                    <h2 class="text-white-50 mx-auto mt-2 mb-5">
-                        An advanced Multi-Model Movie Recommendation system
-                    </h2>
-
-                    <div style="display:flex; justify-content: space-evenly;">
-                        <div style="width:300px; height: 100px;">
-                            <form method="GET" action="{{ url_for('movie_search') }}">
-                                <button type="submit" class="btn btn-primary w-100">Search Movies</button>
-                            </form>
-                        </div>
-                        <div style="width:300px; height: 100px;">
-                            <button type="button" onclick="window.location.href='http://127.0.0.1:5050/'" class="btn btn-primary w-100">Explore new Movies and Shows</button>
-                        </div>
-                    </div>
-
-                </div>
-            </div>
-        </div>
-    </header>
-
-
-    <h2 style="padding-left: 50px; color: white; margin-bottom: 25px;">Trending Movies and Shows:</h2>
-    <div style="display:flex; flex-direction: row; align-items: center; justify-content: space-evenly;">
-        {% for tg in trending %}
-            <div class="col-2">
-                <a href="{{ url_for('movie_detail', movie_id=tg.id) }}" class="text-decoration-none text-dark">
-                    <div style="display: flex; flex-direction: column; align-items: center; justify-content: center;" class="movie-card text-center">
-                        {% if tg.poster_path %}
-                            <img class="img-fluid rounded mb-2"
-                                 src="https://image.tmdb.org/t/p/w200{{ tg.poster_path }}">
-                        {% endif %}
-                        <strong style="color:white;">{{ tg.title }} {{ tg.name }}</strong>
-                    </div>
-                </a>
-            </div>
-        {% endfor %}
+<!-- ═══ HERO ═══════════════════════════════════════════════════ -->
+<header class="ff-hero" id="home">
+  <div class="ff-hero-content">
+    <div class="ff-hero-eyebrow reveal">
+      <span class="dot"></span>
+      AI-Powered · Multi-Model · Real-time
     </div>
-    
+    <h1 class="reveal reveal-delay-1">
+      Discover Movies<br>
+      <span class="accent">That Match You.</span>
+    </h1>
+    <p class="tagline reveal reveal-delay-2">
+      Film Fusion uses vector embeddings and AI to surface films
+      you'll actually love — not just what everyone else is watching.
+    </p>
+    <div class="ff-hero-actions reveal reveal-delay-3">
+      <a href="{{ url_for('movie_search') }}" class="ff-btn" id="hero-discover-btn">
+        <i class="fa-solid fa-compass"></i> Explore Movies
+      </a>
+      <a href="{{ url_for('mashup') }}" class="ff-btn ff-btn-ghost" id="hero-mashup-btn">
+        <i class="fa-solid fa-wand-magic-sparkles"></i> Try AI Mashup
+      </a>
+    </div>
+  </div>
+</header>
 
-    <!-- Contact -->
-    <section class="contact-section bg-black" id="contact">
-        <div class="container px-4 px-lg-5">
-            <div class="row gx-4 gx-lg-5">
+<!-- ═══ TRENDING ════════════════════════════════════════════════ -->
+{% if trending %}
+<section style="padding: 0 0 48px;" class="reveal">
+  <div class="ff-section-header">
+    <div class="ff-section-title">
+      <div class="section-icon"><i class="fa-solid fa-fire"></i></div>
+      Trending Today
+    </div>
+    <span class="ff-section-sub">Updated daily from TMDB</span>
+  </div>
 
-                <div class="col-md-4 mb-3 mb-md-0">
-                    <div class="card py-4 h-100">
-                        <div class="card-body text-center">
-                            <i class="fas fa-mobile-alt text-primary mb-2"></i>
-                            <h4 class="text-uppercase m-0">Developer</h4>
-                            <hr class="my-4 mx-auto" />
-                            <div class="text-black-50">Neha Sethiya</div>
-                            <div class="small text-black-50">LNCTE Data Science</div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-md-4 mb-3 mb-md-0">
-                    <div class="card py-4 h-100">
-                        <div class="card-body text-center">
-                            <i class="fas fa-envelope text-primary mb-2"></i>
-                            <h4 class="text-uppercase m-0">Email</h4>
-                            <hr class="my-4 mx-auto" />
-                            <div class="small text-black-50"><a href="#!">SethiyaNeha14@gmail.com</a></div>
-                        </div>
-                    </div>
-                </div>
-
-
-                <div class="col-md-4 mb-3 mb-md-0">
-                    <div class="card py-4 h-100">
-                        <div class="card-body text-center">
-                            <i class="fas fa-mobile-alt text-primary mb-2"></i>
-                            <h4 class="text-uppercase m-0">Github</h4>
-                            <hr class="my-4 mx-auto" />
-                            <div class="small text-black-50"><a href="#!">nehasethiya21</a></div>
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-
-           <!--<div class="social d-flex justify-content-center">
-                <a class="mx-2" href="#!"><i class="fab fa-twitter"></i></a>
-                <a class="mx-2" href="#!"><i class="fab fa-facebook-f"></i></a>
-                <a class="mx-2" href="#!"><i class="fab fa-github"></i></a>
-            </div>-->
-
+  <div class="ff-carousel-wrap">
+    <button class="ff-carousel-arrow arrow-left" aria-label="Scroll left">‹</button>
+    <div class="ff-row" id="trending-row">
+      {% for tg in trending %}
+      <a href="{{ url_for('movie_detail', movie_id=tg.id) }}" class="ff-card" id="trending-card-{{ tg.id }}">
+        <div class="poster-wrap">
+          {% if tg.poster_path %}
+          <img src="https://image.tmdb.org/t/p/w300{{ tg.poster_path }}"
+               alt="{{ tg.title or tg.name }}"
+               loading="lazy" />
+          {% else %}
+          <div class="poster-placeholder"><i class="fa-solid fa-film"></i></div>
+          {% endif %}
+          <div class="card-overlay">
+            <div class="card-overlay-btn">View Details</div>
+          </div>
         </div>
-    </section>
+        <div class="ff-card-body">
+          <div class="ff-card-title">{{ tg.title or tg.name }}</div>
+          <div class="ff-card-meta">
+            {% if tg.release_date %}
+            <span class="year">{{ tg.release_date[:4] }}</span>
+            {% endif %}
+            {% if tg.vote_average and tg.vote_average > 0 %}
+            <span class="dot"></span>
+            <span class="rating"><i class="fa-solid fa-star" style="font-size:10px;"></i> {{ "%.1f"|format(tg.vote_average) }}</span>
+            {% endif %}
+          </div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+    <button class="ff-carousel-arrow arrow-right" aria-label="Scroll right">›</button>
+  </div>
+</section>
+{% endif %}
 
-    <!-- Footer -->
-    <footer class="footer bg-black small text-center text-white-50">
-        <!--<div class="container px-4 px-lg-5">
-            Copyright &copy; Your Website 2023
-        </div>-->
-    </footer>
+<!-- ═══ FOOTER ══════════════════════════════════════════════════ -->
+<footer class="ff-footer">
+  <div style="margin-bottom: 6px; font-weight: 600; color: var(--text-muted);">
+    Made by <a href="https://github.com/nehasethiya21">Neha Sethiya</a> · LNCTE Data Science
+  </div>
+  <div>SethiyaNeha14@gmail.com</div>
+</footer>
 
-    <!-- Bootstrap Core JS -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
-
-    <!-- Theme JS -->
-    <script src="{{ url_for('static', filename='js/scripts.js') }}"></script>
-
-    <!-- SB Forms -->
-    <script src="https://cdn.startbootstrap.com/sb-forms-latest.js"></script>
-
+<script src="{{ url_for('static', filename='js/scripts.js') }}"></script>
 </body>
 </html>

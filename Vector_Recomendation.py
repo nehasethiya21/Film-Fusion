@@ -90,6 +90,38 @@ def get_recommendations_by_title(title, movie_embeddings, movie_titles):
     # Sort highest → lowest and take top 10
     df = df.sort_values(by="similarity", ascending=False).head(10)
     return df
+def get_mashup_recommendations(title1, title2, movie_embeddings, movie_titles, top_n=10):
+    """
+    Fuses two movies into one 'hybrid taste' vector by averaging their
+    normalized embeddings, then finds the closest movies to that fused vector.
+    """
+    t1 = title1.lower().strip()
+    t2 = title2.lower().strip()
+
+    idx1 = next((i for i, t in enumerate(movie_titles) if t.lower().strip() == t1), None)
+    idx2 = next((i for i, t in enumerate(movie_titles) if t.lower().strip() == t2), None)
+
+    if idx1 is None or idx2 is None:
+        missing = title1 if idx1 is None else title2
+        return None, f"'{missing}' not found in database."
+
+    fused_vector = (movie_embeddings[idx1] + movie_embeddings[idx2]) / 2
+    fused_vector = fused_vector / np.linalg.norm(fused_vector)
+
+    similarity_scores = movie_embeddings @ fused_vector
+
+    df = pd.DataFrame({
+        "title": movie_titles,
+        "similarity": similarity_scores
+    })
+
+    df = df[~df["title"].isin([movie_titles[idx1], movie_titles[idx2]])]
+    df = df.drop_duplicates(subset=["title"], keep="first")
+    df = df.sort_values(by="similarity", ascending=False).head(top_n)
+
+    return df, None
+
+
 
 def new_main():
     model_name = "all-MiniLM-L6-v2"

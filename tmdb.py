@@ -1,5 +1,4 @@
 import requests
-import httpx
 import time
 import os
 from dotenv import load_dotenv
@@ -53,7 +52,7 @@ def tmdb_search_movies(query, page=1):
 
     for attempt in range(retries):
         try:
-            response = httpx.get(
+            response = requests.get(
                 "https://api.themoviedb.org/3/search/movie",
                 params=params,
                 headers={"User-Agent": "MovieSearchApp/1.0"},
@@ -64,14 +63,14 @@ def tmdb_search_movies(query, page=1):
 
             data = response.json()
 
-            print(data)
+            print(f"[TMDB] Search returned {len(data.get('results', []))} results")
 
             return {
                 "results": data.get("results", []),
                 "total_pages": data.get("total_pages", 1)
             }
 
-        except httpx.HTTPError as e:
+        except requests.exceptions.RequestException as e:
             print(f"[TMDB] Attempt {attempt+1}/{retries}: {e}")
 
             if attempt < retries - 1:

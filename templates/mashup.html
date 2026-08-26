@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Movie Mashup — Fuse two films into one AI taste vector and discover what sits between them." />
+  <title>Movie Mashup — Film Fusion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/netflix.css') }}" />
+</head>
+<body>
+
+{% include "_nav.html" %}
+
+<div class="ff-mashup-page">
+
+  <!-- Header -->
+  <div class="ff-mashup-header reveal">
+    <h1>🎬 Movie Mashup</h1>
+    <p>Enter two movies and we'll fuse their taste vectors to surface<br>films that sit at the intersection of both.</p>
+  </div>
+
+  <!-- Error -->
+  {% if error %}
+  <div class="ff-mashup-error reveal">
+    <i class="fa-solid fa-triangle-exclamation"></i> {{ error }}
+  </div>
+  {% endif %}
+
+  <!-- Input form -->
+  <form method="POST" action="{{ url_for('mashup') }}" id="mashup-form" class="reveal reveal-delay-1">
+
+    <div class="ff-mashup-inputs">
+      <!-- Movie A -->
+      <div class="ff-mashup-field">
+        <label for="movie1-input">Movie A</label>
+        <input type="text"
+               id="movie1-input"
+               name="movie1"
+               placeholder="e.g. Toy Story"
+               value="{{ movie1 }}"
+               required
+               autocomplete="off" />
+      </div>
+
+      <!-- Connector -->
+      <div class="ff-mashup-connector">
+        <div class="mashup-plus" aria-hidden="true">+</div>
+      </div>
+
+      <!-- Movie B -->
+      <div class="ff-mashup-field">
+        <label for="movie2-input">Movie B</label>
+        <input type="text"
+               id="movie2-input"
+               name="movie2"
+               placeholder="e.g. Interstellar"
+               value="{{ movie2 }}"
+               required
+               autocomplete="off" />
+      </div>
+    </div>
+
+    <div class="ff-mashup-submit-area">
+      <button type="submit" class="ff-btn" style="padding: 14px 40px; font-size: 15px;" id="mashup-submit-btn">
+        <i class="fa-solid fa-bolt-lightning"></i> Fuse Movies
+      </button>
+      <div style="margin-top: 12px; font-size: 13px; color: var(--text-dim);">
+        Uses vector embeddings trained on 45,000+ films
+      </div>
+    </div>
+
+  </form>
+
+  <!-- Results -->
+  {% if results %}
+  <div style="margin-top: 64px;" class="reveal">
+    <div class="ff-section-header" style="padding: 0; margin-bottom: 20px;">
+      <div class="ff-section-title">
+        <div class="section-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+        Fusion: "{{ movie1 }}" × "{{ movie2 }}"
+      </div>
+      <span class="ff-section-sub">{{ results|length }} matches found</span>
+    </div>
+
+    <div class="ff-grid" id="mashup-results-grid">
+      {% for movie in results %}
+      <a href="{{ url_for('movie_detail', movie_id=movie.id) }}" class="ff-card" id="mashup-card-{{ movie.id }}">
+        <div class="poster-wrap">
+          {% if movie.poster_path %}
+          <img src="https://image.tmdb.org/t/p/w300{{ movie.poster_path }}"
+               alt="{{ movie.title }}" loading="lazy" />
+          {% else %}
+          <div class="poster-placeholder"><i class="fa-solid fa-film"></i></div>
+          {% endif %}
+          <div class="card-overlay">
+            <div class="card-overlay-btn">View Details</div>
+          </div>
+        </div>
+        <div class="ff-card-body">
+          <div class="ff-card-title">{{ movie.title }}</div>
+          <div class="ff-card-meta">
+            {% if movie.release_date %}
+            <span class="year">{{ movie.release_date[:4] }}</span>
+            {% endif %}
+            <span class="dot"></span>
+            <span style="color:var(--accent-light); font-size:11px; font-weight:600;">
+              {{ (movie.similarity * 100)|int }}% match
+            </span>
+          </div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+
+<script src="{{ url_for('static', filename='js/scripts.js') }}"></script>
+</body>
+</html>
