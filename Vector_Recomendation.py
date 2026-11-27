@@ -1,8 +1,6 @@
 import os
 import pandas as pd
 import numpy as np
-from sentence_transformers import SentenceTransformer
-from sklearn.metrics.pairwise import cosine_similarity
 
 EMBEDDINGS_FILE = "movie_embeddings.npy"
 TITLES_FILE = "movie_titles.npy"
@@ -12,27 +10,15 @@ def load_or_preprocess_data():
         embeddings = np.load(EMBEDDINGS_FILE)
         movie_titles = np.load(TITLES_FILE, allow_pickle=True)
         return embeddings, movie_titles
-    else:
-        df = pd.read_csv("movies.csv")
-        df = df.dropna(subset=["description"])
-        df["description"] = df["description"].str.lower().str.strip()
-        movie_titles = df["title"].values
-        print("Loading Model")
-        model = SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2")
-        print("Model Loaded")
-        #embeddings = model.encode(df["description"].tolist())
-        embeddings = model.encode(df["description"].tolist(),batch_size=128,show_progress_bar=True)
-        print("Embedded")
-        embeddings = embeddings / np.linalg.norm(embeddings, axis=1, keepdims=True)
-        np.save(EMBEDDINGS_FILE, embeddings)
-        np.save(TITLES_FILE, movie_titles)
-        print("Saved")
-        return embeddings, movie_titles
+
+    raise FileNotFoundError(
+        "Movie embeddings or titles are missing."
+    )
+
 
 def load_sentence_transformer_model(model_name):
     from sentence_transformers import SentenceTransformer
-    model = SentenceTransformer(model_name)
-    return model
+    return SentenceTransformer(model_name)
 
 def compute_cosine_similarity(user_embedding, movie_embeddings):
     similarity_scores = np.dot(movie_embeddings, user_embedding)
