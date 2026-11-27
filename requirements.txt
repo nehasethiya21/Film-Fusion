@@ -1,0 +1,10 @@
+
+Flask
+requests
+python-dotenv
+numpy
+pandas
+scikit-learn
+sentence-transformers
+groq
+google-genai
